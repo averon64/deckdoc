@@ -8,6 +8,9 @@
   --border: #d0d7de;
   --surface: #f6f8fa;
   --link: #0969da;
+  --current-bg: #ddf4ff;
+  --sidebar-width: 240px;
+  --bar-height: 3.25rem;
 }
 
 *,
@@ -18,7 +21,6 @@
 
 body {
   margin: 0;
-  padding: 2rem 1rem 4rem;
   background: var(--page-bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
@@ -27,14 +29,68 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Layout: table of contents on the left, slides on the right. */
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
 main {
-  max-width: 800px;
-  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* Table of contents: stays in view, and scrolls on its own when it is long. */
+
+.toc {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 0.75rem;
+  border-right: 1px solid var(--border);
+  background: var(--slide-bg);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.toc-toggle {
+  display: none;
+}
+
+.toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc-list a {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  scroll-margin-block: 1.25rem; /* space around the current link when the list scrolls to it */
+}
+
+.toc-list a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.toc-list a[aria-current="true"] {
+  background: var(--current-bg);
+  color: var(--link);
+  font-weight: 600;
 }
 
 /* Slides: one card per slide, stacked with space between. */
 
 .slide {
+  max-width: 800px;
+  margin-inline: auto;
   padding: clamp(1.5rem, 5vw, 3rem);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -170,4 +226,62 @@ blockquote {
 
 blockquote > :last-child {
   margin-bottom: 0;
+}
+
+/* Narrow screens: the sidebar becomes a top bar, and the list a dropdown under it. */
+
+@media (width < 768px) {
+  .layout {
+    display: block;
+  }
+
+  .toc {
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    height: var(--bar-height);
+    overflow: visible;
+    padding: 0 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toc-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--slide-bg);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .toc-list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: 70vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--slide-bg);
+    box-shadow: 0 8px 16px rgb(0 0 0 / 0.1);
+  }
+
+  .toc-toggle[aria-expanded="false"] + .toc-list {
+    display: none;
+  }
+
+  main {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .slide {
+    scroll-margin-top: calc(var(--bar-height) + 1rem);
+  }
 }

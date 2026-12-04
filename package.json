@@ -25,7 +25,7 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json && npm run copy-assets",
-    "copy-assets": "node -e \"require('node:fs').cpSync('src/styles.css', 'dist/styles.css')\"",
+    "copy-assets": "node -e \"for (const file of ['styles.css', 'client.js']) require('node:fs').cpSync('src/' + file, 'dist/' + file)\"",
     "dev": "npm run copy-assets && tsc -p tsconfig.build.json --watch",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",

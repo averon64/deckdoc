@@ -3,8 +3,10 @@ import MarkdownIt, { type Env, type Token } from 'markdown-it';
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: true });
 
-// Read once at load time. The build copies styles.css next to the compiled render.js.
+// Inlined into every deck. Read once at load time; the build copies both files
+// next to the compiled render.js.
 const styles = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+const script = readFileSync(new URL('./client.js', import.meta.url), 'utf8');
 
 // A line containing only `---` (trailing whitespace allowed) separates slides.
 const SEPARATOR = /^---[ \t]*$/;
@@ -31,7 +33,8 @@ export interface RenderedDeck {
 }
 
 /**
- * Renders a Markdown deck as a standalone HTML document, and describes each slide.
+ * Renders a Markdown deck as a standalone HTML page with a sidebar table of
+ * contents, and describes each slide.
  *
  * - Slides are separated by lines containing only `---`. A `---` inside a fenced
  *   code block doesn't count, and slides that render to nothing are dropped.
@@ -61,7 +64,7 @@ export function renderDeck(markdown: string): RenderedDeck {
   }
 
   const title = findHeading(tokens, 1)?.text || 'Untitled deck';
-  return { html: htmlDocument(title, sections.join('\n')), slides };
+  return { html: htmlDocument(title, tableOfContents(slides), sections), slides };
 }
 
 function splitSlides(source: string, tokens: Token[]): string[] {
@@ -132,7 +135,22 @@ function slugify(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
-function htmlDocument(title: string, body: string): string {
+const MENU_ICON =
+  '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+/** The sidebar: one link per slide. The toggle only shows on narrow screens. */
+function tableOfContents(slides: SlideMeta[]): string {
+  return [
+    '<nav class="toc" aria-label="Slides">',
+    `<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">${MENU_ICON}Slides</button>`,
+    '<ol class="toc-list" id="toc-list">',
+    ...slides.map((slide) => `<li><a href="#${slide.id}">${md.utils.escapeHtml(slide.title)}</a></li>`),
+    '</ol>',
+    '</nav>',
+  ].join('\n');
+}
+
+function htmlDocument(title: string, nav: string, sections: string[]): string {
   return [
     '<!doctype html>',
     '<html lang="en">',
@@ -143,9 +161,13 @@ function htmlDocument(title: string, body: string): string {
     `<style>\n${styles}</style>`,
     '</head>',
     '<body>',
+    '<div class="layout">',
+    nav,
     '<main>',
-    body,
+    ...sections,
     '</main>',
+    '</div>',
+    `<script>\n${script}</script>`,
     '</body>',
     '</html>',
     '',
