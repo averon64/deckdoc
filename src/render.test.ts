@@ -29,6 +29,12 @@ test('handles CRLF line endings and drops empty slides', () => {
   assert.deepEqual(slides.map((slide) => slide.title), ['One', 'Two']);
 });
 
+test('ignores a byte order mark at the start of the file', () => {
+  const { slides } = renderDeck('﻿# Title\r\n\r\nText\r\n');
+
+  assert.deepEqual(slides.map((slide) => slide.title), ['Title']);
+});
+
 test('resolves link references defined on another slide', () => {
   const { html } = renderDeck('See [the docs][docs].\n\n---\n\n[docs]: https://example.com/docs\n');
 

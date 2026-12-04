@@ -5,6 +5,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# Decks rendered from the examples (npm run dev)
+examples/*.html
+
 # npm
 npm-debug.log*
 *.tgz

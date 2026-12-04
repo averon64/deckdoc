@@ -44,7 +44,8 @@ export interface RenderedDeck {
  * Raw HTML in the Markdown is passed through unchanged, so only render trusted input.
  */
 export function renderDeck(markdown: string): RenderedDeck {
-  const source = markdown.replace(/\r\n?/g, '\n');
+  // Drop the byte order mark some Windows editors add: it would hide a heading on line 1.
+  const source = markdown.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
 
   // One pass over the whole deck finds the fenced code blocks and the title, and
   // collects link reference definitions into `env` for every slide to use.
