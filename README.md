@@ -1,10 +1,10 @@
 # deckdoc
 
-[![CI](https://github.com/averon64/deckdoc/actions/workflows/ci.yml/badge.svg)](https://github.com/averon64/deckdoc/actions/workflows/ci.yml)
+[![CI](https://github.com/averon64/markdown-slide-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/averon64/markdown-slide-generator/actions/workflows/ci.yml)
 
 Markdown → scrollable HTML slide docs for async reading. For live talks, use [Marp](https://marp.app/).
 
-**[See the live demo](https://averon64.github.io/deckdoc/)**: an RFC written as a deck, built from [examples/sample.md](examples/sample.md).
+**[See the live demo](https://averon64.github.io/markdown-slide-generator/)**: an RFC written as a deck, built from [examples/sample.md](examples/sample.md).
 
 ![A deckdoc deck in the browser: slide titles and a search box in a sidebar, with the slides as cards to the right](docs/screenshot.png)
 
