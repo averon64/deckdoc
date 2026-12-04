@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# npm
+npm-debug.log*
+*.tgz
+
+# Local environment
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,40 @@
+{
+  "name": "deckdoc",
+  "version": "0.1.0",
+  "description": "Turn Markdown into scrollable HTML slide decks built for async reading, not live presenting.",
+  "keywords": [
+    "markdown",
+    "slides",
+    "presentation",
+    "html",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "averon",
+  "type": "module",
+  "bin": {
+    "deckdoc": "bin/deckdoc.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "markdown-it": "^15.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}
