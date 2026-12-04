@@ -53,7 +53,43 @@ Measured over the last 30 days:
 
 ## How it works
 
-![Diagram: the orders service writes events to an outbox table, a relay moves them to a queue, and delivery workers send them to partner endpoints](https://placehold.co/1200x500?text=Architecture+diagram)
+<svg viewBox="0 0 420 316" role="img" aria-labelledby="arch-title" style="display: block; width: 100%; max-width: 560px; height: auto; margin: 0 0 1.25rem">
+<title id="arch-title">How an order event reaches a partner: the orders service saves the change and the event in one transaction, a relay publishes new outbox rows to the delivery queue, and delivery workers sign and send each event to the partner's endpoint, retrying with backoff when it fails.</title>
+<defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#59636e"/></marker></defs>
+<g fill="#ffffff" stroke="#d0d7de" stroke-width="1.5">
+<rect x="10" y="10" width="170" height="56" rx="8"/>
+<rect x="240" y="10" width="170" height="56" rx="8"/>
+<rect x="240" y="130" width="170" height="56" rx="8"/>
+<rect x="10" y="130" width="170" height="56" rx="8"/>
+<rect x="10" y="250" width="170" height="56" rx="8"/>
+</g>
+<rect x="240" y="250" width="170" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<g stroke="#59636e" stroke-width="1.5" marker-end="url(#arch-arrow)">
+<line x1="182" y1="38" x2="236" y2="38"/>
+<line x1="325" y1="68" x2="325" y2="126"/>
+<line x1="238" y1="158" x2="184" y2="158"/>
+<line x1="75" y1="188" x2="75" y2="246"/>
+<line x1="182" y1="278" x2="236" y2="278"/>
+<line x1="115" y1="248" x2="115" y2="190" stroke-dasharray="4 3"/>
+</g>
+<g text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">
+<text x="95" y="35">Orders service</text>
+<text x="325" y="35">Outbox table</text>
+<text x="325" y="155">Relay</text>
+<text x="95" y="155">Delivery queue</text>
+<text x="95" y="275">Delivery workers</text>
+<text x="325" y="275">Partner endpoints</text>
+</g>
+<g text-anchor="middle" font-size="12" fill="#59636e">
+<text x="95" y="54">saves the order change</text>
+<text x="325" y="54">in the same transaction</text>
+<text x="325" y="174">publishes new rows</text>
+<text x="95" y="174">one message per event</text>
+<text x="95" y="294">sign and send events</text>
+<text x="325" y="294">check the signature</text>
+</g>
+<text x="125" y="222" font-size="12" fill="#59636e">retry with backoff</text>
+</svg>
 
 1. The orders service writes each event to an outbox table, in the same transaction as the change.
 2. A relay moves new outbox rows onto the delivery queue.
