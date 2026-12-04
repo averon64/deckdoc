@@ -346,3 +346,79 @@ blockquote > :last-child {
     scroll-margin-top: calc(var(--bar-height) + 1rem);
   }
 }
+
+/* Printing: one slide per page, without the sidebar, search or search highlights.
+   This comes last: a printed page is narrower than 768px, so the rules above apply too. */
+
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  body {
+    background: none;
+    font-size: 12pt;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .toc {
+    display: none;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .slide {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .slide + .slide {
+    margin-top: 0;
+  }
+
+  /* Not after the last slide, which would add a blank page. */
+  .slide:not(:last-child) {
+    page-break-after: always; /* older name for break-after */
+    break-after: page;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid; /* keep a heading with what follows it */
+  }
+
+  pre,
+  table,
+  tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Paper can't scroll sideways: wrap long code lines, and lay tables out normally. */
+  pre {
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  table {
+    display: table;
+    width: auto;
+    overflow: visible;
+  }
+
+  mark.search-hit {
+    background: none;
+  }
+}
