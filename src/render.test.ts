@@ -8,7 +8,7 @@ function slideIds(html: string): string[] {
 }
 
 test('splits slides on --- lines and numbers them from 1', () => {
-  const html = renderDeck('# One\n\n---\n\n# Two\n\nA paragraph\n---\n# Three\n');
+  const { html } = renderDeck('# One\n\n---\n\n# Two\n\nA paragraph\n---\n# Three\n');
 
   assert.deepEqual(slideIds(html), ['slide-1', 'slide-2', 'slide-3']);
   // A `---` right after a paragraph separates slides; it doesn't turn the paragraph into a heading.
@@ -16,21 +16,21 @@ test('splits slides on --- lines and numbers them from 1', () => {
 });
 
 test('ignores --- inside fenced code blocks', () => {
-  const html = renderDeck('```yaml\n---\nkey: value\n```\n\n---\n\n# Next\n');
+  const { html } = renderDeck('```yaml\n---\nkey: value\n```\n\n---\n\n# Next\n');
 
   assert.deepEqual(slideIds(html), ['slide-1', 'slide-2']);
   assert.match(html, /<code class="language-yaml">---\nkey: value\n<\/code>/);
 });
 
 test('handles CRLF line endings and drops empty slides', () => {
-  const html = renderDeck('---\r\n# One\r\n---\r\n\r\n---\r\n# Two\r\n---\r\n');
+  const { html, slides } = renderDeck('---\r\n# One\r\n---\r\n\r\n---\r\n# Two\r\n---\r\n');
 
   assert.deepEqual(slideIds(html), ['slide-1', 'slide-2']);
-  assert.match(html, /id="slide-2">\n<h1>Two<\/h1>/);
+  assert.deepEqual(slides.map((slide) => slide.title), ['One', 'Two']);
 });
 
 test('resolves link references defined on another slide', () => {
-  const html = renderDeck('See [the docs][docs].\n\n---\n\n[docs]: https://example.com/docs\n');
+  const { html } = renderDeck('See [the docs][docs].\n\n---\n\n[docs]: https://example.com/docs\n');
 
   // The definitions-only slide renders nothing, so it is dropped.
   assert.deepEqual(slideIds(html), ['slide-1']);
@@ -38,7 +38,7 @@ test('resolves link references defined on another slide', () => {
 });
 
 test('enables raw HTML, linkify and typographer', () => {
-  const html = renderDeck('Press <kbd>Esc</kbd> -- see https://example.com for "details".');
+  const { html } = renderDeck('Press <kbd>Esc</kbd> -- see https://example.com for "details".');
 
   assert.match(html, /<kbd>Esc<\/kbd>/);
   assert.match(html, /<a href="https:\/\/example\.com">https:\/\/example\.com<\/a>/);
@@ -47,10 +47,44 @@ test('enables raw HTML, linkify and typographer', () => {
 });
 
 test('wraps slides in a standalone HTML5 document', () => {
-  const html = renderDeck('# Q3 review & plans\n\nHello');
+  const { html } = renderDeck('# Q3 review & plans\n\nHello');
 
   assert.ok(html.startsWith('<!doctype html>\n<html lang="en">'));
   assert.match(html, /<title>Q3 review &amp; plans<\/title>/);
   assert.match(html, /<style>\n[^<]*max-width: 800px/);
   assert.match(html, /<main>\n<section class="slide" id="slide-1">[\s\S]*<\/section>\n<\/main>/);
+});
+
+test('describes each slide by its first h1–h3 heading', () => {
+  const { html, slides } = renderDeck(
+    [
+      '# Welcome',
+      '---',
+      'Some context first.',
+      '',
+      '## Why *async* decks?',
+      '',
+      '### A later heading',
+      '---',
+      '#### Too deep to count',
+    ].join('\n'),
+  );
+
+  assert.deepEqual(slides, [
+    { index: 1, title: 'Welcome', level: 1, slug: 'welcome', id: 'slide-1' },
+    { index: 2, title: 'Why async decks?', level: 2, slug: 'why-async-decks', id: 'slide-2' },
+    { index: 3, title: 'Slide 3', level: null, slug: 'slide-3', id: 'slide-3' },
+  ]);
+  assert.deepEqual(slideIds(html), slides.map((slide) => slide.id));
+});
+
+test('builds slugs from letters and numbers in any script', () => {
+  const { slides } = renderDeck(
+    ["## What's next -- Q3 & beyond!", '---', '## Café naïve 日本語', '---', '## 🚀 !!!'].join('\n'),
+  );
+
+  assert.deepEqual(
+    slides.map((slide) => slide.slug),
+    ['whats-next-q3-beyond', 'café-naïve-日本語', 'slide-3'],
+  );
 });
