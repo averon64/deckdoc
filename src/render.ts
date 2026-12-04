@@ -138,14 +138,19 @@ function slugify(text: string): string {
 const MENU_ICON =
   '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
-/** The sidebar: one link per slide. The toggle only shows on narrow screens. */
+/**
+ * The sidebar: one link per slide, in a panel that client.js adds a search box to.
+ * The toggle only shows on narrow screens, where the panel becomes a dropdown.
+ */
 function tableOfContents(slides: SlideMeta[]): string {
   return [
     '<nav class="toc" aria-label="Slides">',
-    `<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">${MENU_ICON}Slides</button>`,
-    '<ol class="toc-list" id="toc-list">',
+    `<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-panel">${MENU_ICON}Slides</button>`,
+    '<div class="toc-panel" id="toc-panel">',
+    '<ol class="toc-list">',
     ...slides.map((slide) => `<li><a href="#${slide.id}">${md.utils.escapeHtml(slide.title)}</a></li>`),
     '</ol>',
+    '</div>',
     '</nav>',
   ].join('\n');
 }
