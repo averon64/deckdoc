@@ -8,6 +8,9 @@ dist/
 # Decks rendered from the examples (npm run dev)
 examples/*.html
 
+# The GitHub Pages demo, built by .github/workflows/pages.yml
+demo/
+
 # npm
 npm-debug.log*
 *.tgz
