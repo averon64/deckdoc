@@ -1,6 +1,7 @@
 // Table-of-contents behaviour for rendered decks; renderDeck() inlines this file.
 // - Narrow screens: the top-bar toggle opens and closes the slide panel.
 // - Scroll spy: highlights the slide being read.
+// - Deep links: keeps the URL's #slide-N on the slide being read.
 // - Search: filters the slide list and marks matches in the slides.
 (() => {
   const nav = document.querySelector('.toc');
@@ -46,26 +47,47 @@
   const inBand = new Set();
   let atBottom = false;
 
+  /** The element the URL's #fragment points at, if any. */
+  function hashTarget() {
+    try {
+      return document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    } catch {
+      return null; // a malformed %-escape
+    }
+  }
+
+  const slideOf = (element) => element?.closest('main .slide') ?? null;
+
   function isOnScreen(element) {
     const rect = element.getBoundingClientRect();
     return rect.bottom > 0 && rect.top < window.innerHeight;
   }
 
+  // The slide the reader last jumped to with a link, the address bar or search. The
+  // URL alone can't say, because it also changes to follow the reader's scrolling.
+  let jumpTarget = slideOf(hashTarget());
+
   function update() {
+    // A jump stops counting once its slide is scrolled out of view, but not while the
+    // page loads: the browser may not have scrolled to the #fragment yet.
+    if (jumpTarget && document.readyState === 'complete' && !isOnScreen(jumpTarget)) jumpTarget = null;
+
     let slide = slides.find((s) => inBand.has(s));
     if (atBottom) {
       // Slides near the end can be too short to reach the band. At the bottom of
       // the page, use the slide the reader jumped to if it's on screen, else the last.
-      const target = document.getElementById(location.hash.slice(1));
-      slide = slides.includes(target) && isOnScreen(target) ? target : slides[slides.length - 1];
+      slide = jumpTarget && isOnScreen(jumpTarget) ? jumpTarget : slides[slides.length - 1];
     }
     const link = slide && links.get(slide.id);
     if (!link || link === currentLink) return;
 
-    currentLink?.removeAttribute('aria-current');
+    const previousLink = currentLink;
+    previousLink?.removeAttribute('aria-current');
     link.setAttribute('aria-current', 'true');
     link.scrollIntoView({ block: 'nearest' }); // keep it in view in a long list
     currentLink = link;
+    // The first highlight only reflects where the page opened. The URL follows moves.
+    if (previousLink) scheduleUrlUpdate();
   }
 
   const band = new IntersectionObserver(
@@ -80,8 +102,13 @@
   );
   for (const slide of slides) band.observe(slide);
 
-  // Following a link while already at the bottom doesn't scroll, so nothing above fires.
-  window.addEventListener('hashchange', update);
+  // A link or the address bar moved to a new #fragment (replaceState doesn't fire
+  // this). Following a link while already at the bottom doesn't scroll, so the
+  // observers wouldn't notice.
+  window.addEventListener('hashchange', () => {
+    jumpTarget = slideOf(hashTarget());
+    update();
+  });
 
   // An empty marker at the very end of the page. It has no height, so the page
   // doesn't grow and push the sticky sidebar up at the bottom.
@@ -94,6 +121,27 @@
     },
     { root: document, rootMargin: '0px 0px 1px 0px' }, // slack for fractional scroll positions
   ).observe(pageEnd);
+
+  // ---------------------------------------------------------------------------
+  // Deep links. On load the browser scrolls to #slide-N itself (or, on reload,
+  // restores the previous position), so all this does is keep the URL on the slide
+  // being read afterwards, ready to copy and share. replaceState changes the URL
+  // without scrolling, adding a history entry or firing hashchange.
+
+  let urlTimer;
+
+  function scheduleUrlUpdate() {
+    if (document.readyState !== 'complete') return; // the browser is still positioning the page
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(updateUrl, 300); // once scrolling settles
+  }
+
+  function updateUrl() {
+    const slide = currentLink && document.getElementById(currentLink.hash.slice(1));
+    // Keep a #fragment that already points at this slide, or at something inside it.
+    if (!slide || slideOf(hashTarget()) === slide) return;
+    history.replaceState(history.state, '', `#${slide.id}`);
+  }
 
   // ---------------------------------------------------------------------------
   // Search: an inverted index of the slides' text, built once at load. Each query
@@ -243,7 +291,8 @@
     const slide = mark?.closest('.slide');
     if (!slide) return;
     setOpen(false); // narrow screens: move the dropdown out of the way
-    history.replaceState(null, '', `#${slide.id}`);
+    jumpTarget = slide;
+    history.replaceState(history.state, '', `#${slide.id}`);
     slide.scrollIntoView();
     // In a long slide the match may still be off screen: bring it to the middle.
     const { top, bottom } = mark.getBoundingClientRect();
