@@ -52,7 +52,11 @@ test('wraps slides in a standalone HTML5 document', () => {
   assert.ok(html.startsWith('<!doctype html>\n<html lang="en">'));
   assert.match(html, /<title>Q3 review &amp; plans<\/title>/);
   assert.match(html, /<style>\n[^<]*max-width: 800px/);
-  assert.match(html, /<main>\n<section class="slide" id="slide-1">[\s\S]*<\/section>\n<\/main>/);
+  assert.match(
+    html,
+    /<body>\n<div class="layout">\n<nav class="toc"[\s\S]*<\/nav>\n<main>\n<section class="slide" id="slide-1">[\s\S]*<\/section>\n<\/main>\n<\/div>/,
+  );
+  assert.match(html, /<script>\n[\s\S]*IntersectionObserver[\s\S]*<\/script>\n<\/body>/);
 });
 
 test('describes each slide by its first h1–h3 heading', () => {
@@ -87,4 +91,14 @@ test('builds slugs from letters and numbers in any script', () => {
     slides.map((slide) => slide.slug),
     ['whats-next-q3-beyond', 'café-naïve-日本語', 'slide-3'],
   );
+});
+
+test('lists one link per slide in the table of contents', () => {
+  const { html } = renderDeck('# Intro\n\n## Agenda\n\n---\n\n## Q&A <3\n\n---\n\nNo heading on this one.');
+
+  const nav = html.slice(html.indexOf('<nav'), html.indexOf('</nav>'));
+  const links = [...nav.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map(([, href, text]) => `${href} ${text}`);
+
+  // Each slide's own heading only: the "Agenda" heading inside slide 1 isn't listed.
+  assert.deepEqual(links, ['#slide-1 Intro', '#slide-2 Q&amp;A &lt;3', '#slide-3 Slide 3']);
 });
