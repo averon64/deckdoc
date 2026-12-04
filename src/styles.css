@@ -40,15 +40,15 @@ main {
   padding: 2rem 1.5rem 4rem;
 }
 
-/* Table of contents: stays in view, and scrolls on its own when it is long. */
+/* Table of contents: stays in view. The search box stays put while the list scrolls. */
 
 .toc {
   position: sticky;
   top: 0;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 1.25rem 0.75rem;
   border-right: 1px solid var(--border);
   background: var(--slide-bg);
@@ -60,19 +60,57 @@ main {
   display: none;
 }
 
+.toc-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.toc-search {
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--slide-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Always present, so screen readers announce changes; takes no room when empty. */
+.toc-status {
+  margin: 0 0 0.75rem;
+  padding: 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.toc-status:not(:empty) {
+  margin-top: 0.5rem;
+}
+
 .toc-list {
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
 .toc-list a {
-  display: block;
+  display: flex;
+  gap: 0.5rem;
   padding: 0.4rem 0.75rem;
   border-radius: 6px;
   color: var(--muted);
   text-decoration: none;
   scroll-margin-block: 1.25rem; /* space around the current link when the list scrolls to it */
+}
+
+.toc-list a:focus-visible {
+  outline-offset: -2px; /* the list scrolls, so an outline outside the link would be clipped */
 }
 
 .toc-list a:hover {
@@ -84,6 +122,32 @@ main {
   background: var(--current-bg);
   color: var(--link);
   font-weight: 600;
+}
+
+/* Number of search matches on the slide. */
+.toc-count {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-list a[aria-current="true"] .toc-count {
+  background: var(--slide-bg);
+  color: var(--link);
+}
+
+/* Search matches inside the slides. */
+mark.search-hit {
+  border-radius: 2px;
+  background: #fff1a8;
+  color: inherit;
 }
 
 /* Slides: one card per slide, stacked with space between. */
@@ -237,10 +301,9 @@ blockquote > :last-child {
 
   .toc {
     z-index: 10;
-    display: flex;
+    flex-direction: row;
     align-items: center;
     height: var(--bar-height);
-    overflow: visible;
     padding: 0 1rem;
     border-right: 0;
     border-bottom: 1px solid var(--border);
@@ -259,21 +322,19 @@ blockquote > :last-child {
     cursor: pointer;
   }
 
-  .toc-list {
+  .toc-panel {
     position: absolute;
     top: 100%;
     right: 0;
     left: 0;
     max-height: 70vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.5rem;
+    padding: 0.75rem;
     border-bottom: 1px solid var(--border);
     background: var(--slide-bg);
     box-shadow: 0 8px 16px rgb(0 0 0 / 0.1);
   }
 
-  .toc-toggle[aria-expanded="false"] + .toc-list {
+  .toc-toggle[aria-expanded="false"] + .toc-panel {
     display: none;
   }
 

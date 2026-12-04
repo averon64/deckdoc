@@ -57,6 +57,8 @@ test('wraps slides in a standalone HTML5 document', () => {
     /<body>\n<div class="layout">\n<nav class="toc"[\s\S]*<\/nav>\n<main>\n<section class="slide" id="slide-1">[\s\S]*<\/section>\n<\/main>\n<\/div>/,
   );
   assert.match(html, /<script>\n[\s\S]*IntersectionObserver[\s\S]*<\/script>\n<\/body>/);
+  // client.js and the stylesheet rely on this structure.
+  assert.match(html, /aria-controls="toc-panel"[^\n]*\n<div class="toc-panel" id="toc-panel">\n<ol class="toc-list">/);
 });
 
 test('describes each slide by its first h1–h3 heading', () => {
